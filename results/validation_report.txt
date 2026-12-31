@@ -1,0 +1,2 @@
+PASS: empty, edgeless, K8, paths, cycles, P4/P6 CCE, all 1024 graphs on 5 vertices
+PASS: 600 graphs, 3600 valid results, 1800 nonnegative paired deltas, 200 exact graphs, 72 groups of 50. Symmetry, clique, determinism and terminal witnesses checked by C++.

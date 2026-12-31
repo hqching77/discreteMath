@@ -1,0 +1,1 @@
+PASS: empty, edgeless, K8, paths, cycles, P4/P6 CCE, all 1024 graphs on 5 vertices

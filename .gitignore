@@ -1,0 +1,13 @@
+# Build & temporary artifacts
+build/
+smoke/
+.vscode/
+__pycache__/
+*.pyc
+*.exe
+*.bin
+exam-lab*.zip
+results/exact/all_moves.zip
+
+# Word/WPS lock files
+~$*.docx

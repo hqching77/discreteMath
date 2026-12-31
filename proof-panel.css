@@ -1,0 +1,50 @@
+#exactBench,#trialBox{margin:22px 0;background:white}
+.benchFilters,.pickRow,.exactLinks,#proofChips,#answer{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.benchFilters,.pickRow,.exactLinks{padding:18px 24px}
+.benchFilters b{margin-left:auto;color:var(--purple)}
+.benchFilters label{font-weight:500}
+.tableScroll{overflow:auto}
+.tableScroll table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px;font-variant-numeric:tabular-nums}
+.tableScroll th,.tableScroll td{padding:13px 19px;text-align:right;border-bottom:1px solid #eeeef5}
+.tableScroll th:first-child{text-align:left;position:sticky;left:0;background:white;box-shadow:1px 0 #deddec}
+.tableScroll thead th{background:#f5f6fd;color:#515b71}
+.tableScroll tr.topRow>*{background:#edfaf6;color:#00644f}
+.tableScroll tr.solverRow>*{background:#f5f3ff;color:#4a399d}
+#optNote,#traceReason{padding:15px 24px;background:var(--wash);color:#493d8d;margin:0}
+.exactLinks{padding-left:0;color:var(--purple);font-size:14px;gap:10px 22px}
+#trialBox{padding:23px 25px}
+#trialBox .pickRow{padding:16px 0;gap:9px}
+#trialList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:15px 0 24px}
+#trialList article{border:1px solid var(--border);border-radius:12px;padding:20px}
+#trialList h3{font-size:17px}
+#trialList p{font-size:13px;margin:5px 0}
+#trialList ol{padding:0;list-style:none}
+#trialList li{font-size:14px;line-height:1.8;padding:6px 0;border-top:1px solid var(--border)}
+#trialList li b{color:var(--purple);padding-right:10px}
+#trialList strong{display:block;margin-top:10px}
+#traceRange{accent-color:var(--purple);flex:1;min-width:85px}
+#proofChips{gap:6px;padding:10px 0 18px}
+#proofChips span{display:flex;align-items:center;justify-content:center;flex-direction:column;border-radius:8px;width:45px;height:52px;color:#252443;border:1px solid #d6d8e2;font-weight:650}
+#proofChips .latest{outline:2px solid #5646cd;transform:translateY(-4px)}
+#proofChips small{color:inherit}
+#traceReason{border-radius:10px;min-height:60px}
+#trialBox details{margin:18px 0}
+#trialBox summary{cursor:pointer;color:var(--purple);font-weight:600}
+#answer{gap:8px;margin-top:15px}
+#answer span{padding:7px 12px;background:#f4f6fd;border-radius:7px}
+#answer b{font-size:13px;color:#5243b7}
+#trialBox .exactLinks{padding-bottom:0}
+@media(max-width:760px){
+.benchFilters,#trialBox{padding:14px}
+.benchFilters{gap:7px}
+.benchFilters label{gap:3px}
+#trialList{grid-template-columns:1fr}
+#trialList article{padding:13px}
+#trialBox button{font-size:13px;max-width:100%;padding:0 9px}
+#traceRange{flex-basis:100%}
+.tableScroll th,.tableScroll td{font-size:13px;padding:11px 10px}
+#proofChips span{width:34px;height:42px}
+#proofChips{gap:4px}
+#traceReason,#optNote{font-size:14px;padding:14px}
+.benchFilters b{margin-left:0}
+}

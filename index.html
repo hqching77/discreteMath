@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>十门课怎样少排一个时段 · 考试排程研究图解</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="proof-panel.css">
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="#simulation"><svg width="34" height="34" viewBox="0 0 36 36"><path d="M7 25 16 7 29 23 7 25" stroke="#6149db" stroke-width="3" fill="none"/><circle cx="16" cy="7" r="6" fill="#6d50e8"/><circle cx="7" cy="25" r="6" fill="#ff9660"/><circle cx="29" cy="23" r="6" fill="#20b994"/></svg>排程实验室</a>
+<nav><a href="#simulation">600 图交互浏览</a><a href="#figures">科研结果图</a><a href="#race">算法对比</a><a href="#data">统计与表格</a><a href="#proof">回溯证明</a><a href="#reading">文献对照</a></nav>
+<a class="download" href="results/exact/逐图对照.csv" download><i data-icon="download"></i>原始数据</a>
+</div></header>
+<main class="wrap">
+<section id="simulation">
+<div class="title"><div><h1 id="question">十门课，能少排一个时段吗？</h1>
+<p>一个圆点代表一门课，同色表示同时考。两门课只要有一名共同考生，就连一条线，必须错开。</p></div>
+<div class="samples">
+<select id="size" aria-label="课程数"><option value="10">10 门课程</option><option value="30">30 门课程</option><option value="60">60 门课程</option></select>
+<select id="prob" aria-label="建边概率"><option value="0.1">冲突概率 10%</option><option selected value="0.3">冲突概率 30%</option><option value="0.5">冲突概率 50%</option><option value="0.7">冲突概率 70%</option></select>
+<select id="samplePick" aria-label="选择 600 张图中的任意样本"></select>
+<button id="prevGraph" title="上一张图" aria-label="上一张图">←</button>
+<button id="nextGraph" title="下一张图" aria-label="下一张图">→</button>
+<button id="shuffle"><i data-icon="shuffle"></i>随机</button>
+<span id="graphIdx" class="graphIdx"></span>
+</div></div>
+<details id="scriptGuide"><summary>跟着动画读论文 · 七节白话讲稿</summary><div id="talkTabs"><button data-talk="0">1　引言</button><button data-talk="1">2　数学模型</button><button data-talk="2">3　算法</button><button data-talk="3">4　实验</button><button data-talk="4">5　结果</button><button data-talk="5">6　最优性</button><button data-talk="6">7　结论</button></div><article data-page="0" hidden><h3>最后一门课，为什么值得回头看？</h3><p>想象你帮学校安排期末考试。前九门只用三个时段，最后一门 J 却逼你再开一场。多开一场，学校就得多安排一轮监考。我们想知道，如果前面几门换个位置，能不能把第四场省掉？</p><p>打开动画，点“看 CCE 怎么挪课”。注意 J 一直留在原来的位置。变化的是第二场的 C、E、G。</p><button data-link="open">看四场怎么变三场 ↓</button></article><article data-page="1" hidden><h3>怎么把一份排程变成一道能算的题？</h3><p>把课程画成点，把共同考生画成线。同色的课一起考，所以一条线的两端必须是不同颜色。只画冲突，能让我们专心研究先排谁。真实选课里到底有几位学生重叠，这张图无法告诉我们。</p><p>开场图中 A、E、F 每两门都冲突，至少需要三场。动画排出了三场，说明再好的办法也没法压到两场。</p><button data-link="clique">圈出必须分开的三门课 ↓</button></article><article data-page="2" hidden><h3>三种算法真正争的是什么？</h3><p>先排的课可以挑时段，后排的课只能躲着前面走。Greedy 照名单排，WP 按总冲突数排一次队，DSATUR 每步都看谁已经失去了最多种时段。三种算法选完课后，都挑最早能放进去的那一场。</p><p>把回放拉到第 3 步。WP 和 DSATUR 的前两步都是 J、A。WP 照旧选 C，DSATUR 发现 F 已被两场挡住，抢先安排 F。CCE 是排完后再搬课的步骤。</p><button data-link="three">并排看第三步 ↓</button></article><article data-page="3" hidden><h3>为什么要反复跑 600 张图？</h3><p>单看十门课，某个方法可能碰巧占优。我们把课程数和冲突概率分开改，每种组合抽 50 张图。每张图都让三个算法做同一道题，再给它们配上同一套优化。这样就能看出变化究竟来自排课顺序，还是来自后续挪课。</p><p>每张图有六份答案。程序逐条检查冲突边，3,600 份答案都没有撞考。为测清几微秒的差异，我们把同一题连算很多次，除以次数，再取五批的中位数。</p><button data-link="study">看实验怎么做 ↓</button></article><article data-page="4" hidden><h3>谁进步最多，谁最后排得最少？</h3><p>Greedy 加上 CCE 后，在 297 张图上省了时段。DSATUR 只有 28 张能再省，但它一开始就排得紧。把 600 张图的场数加起来，DSATUR 从 4,189 场减到 4,161 场，平均每张从 6.982 场减到 6.935 场。这是六种配置中平均最少的。</p><p>切换“看用时”。Greedy 只按顺序走，所以最快。DSATUR 加 CCE 平均多花约 1.99 微秒，换来 28 张图各省一场。若希望在这些图上尽量少用时段，这笔时间开销很小。</p><button data-link="data">看六种配置排名 ↓</button></article><article data-page="5" hidden><h3>怎么知道还有没有更好的答案？</h3><p>现在每张图都有一份证明。先找一组必须分开的课，得到最低需要的场数，再拿一份合法排程作上限。两边相等就收工。还有差距就从小往大试，走不通时撤掉上一步，再换一种排法。在 600 张图上，DSATUR 加 CCE 有 376 张恰好排到最少。十门课全部答对，六十门课只答对了 44 张。</p><p>只要有人交出一份合法的五场排程，就能推翻“六场最少”。但要说五场一定最少，还要排除四场及以下的可能。</p><button data-link="blocked">看 CCE 搬不动的例子 ↓</button></article><article data-page="6" hidden><h3>做完之后，论文能说到哪一步？</h3><p>我们可以对这 600 张图给出选择建议。想快速得到初排就用 Greedy，重视少开时段就用 DSATUR 加 CCE。论文也解释了为什么验证一张给定的排程很容易，凭空找到最少场数却难得多。有限样本上全答对，仍然回答不了 P 是否等于 NP。</p><p>读文献时，把已有的排课规则和这次测出的数字分开。我们复用了排序与改色思路，做了同一批图上的前后对照。换成学校的真实选课表，这些数字还要重新测。</p><button data-link="reading">对照文献和我们的结果 ↓</button></article></details>
+<div class="panel" id="demo">
+<div class="options"><div class="tabs"><button data-method="G">Greedy</button><button data-method="WP">Welsh–Powell</button><button data-method="DS">DSATUR</button><button data-method="BT_dynamic">动态回溯</button><button data-method="BT_fixed">固定回溯</button></div>
+<label id="cceToggle"><input type="checkbox" id="cce" checked><span class="switch"></span>排完再优化（CCE）</label>
+</div>
+<div class="prompt"><div><b id="rule"></b><span id="why"></span></div><button id="guide">看下一步</button></div>
+<div class="workspace chipMotion">
+<div class="graph">
+<div class="top"><h3>课程冲突图</h3><div class="legend"><span class="dot"></span>未排程<span class="edge"></span>考试冲突</div></div>
+<svg id="network" viewBox="0 0 690 360" role="img" aria-label="考试课程冲突连线图"></svg>
+<div class="status"><span id="sample"></span><span id="edgeCount"></span></div>
+</div>
+<aside>
+<div class="top"><h3>考试时段</h3><span id="total"></span></div>
+<div id="slots"></div>
+<div class="explain" aria-live="polite"><b id="stage"></b><p id="reason"></p></div>
+</aside>
+</div>
+<div class="player">
+<button id="reset" title="回到起点" aria-label="回到起点"><i data-icon="reset"></i></button>
+<button id="prev" aria-label="上一步"><i data-icon="prev"></i></button>
+<button id="play" aria-label="播放"></button>
+<button id="next" aria-label="下一步"><i data-icon="next"></i></button>
+<input type="range" id="progress" min="0" value="7" aria-label="排程进度"><output id="step"></output>
+<select id="speed" aria-label="播放速度"><option>0.5×</option><option selected>1×</option><option>2×</option><option>4×</option></select>
+</div></div>
+<div id="compare"></div>
+<div id="all8Strip" class="all8Strip" aria-label="当前图八种算法结果总览"></div>
+<div class="examples"><strong>回放论文案例</strong><button id="easy">J 为什么要单独考？</button><button id="hard">十门课里 DSATUR 哪次多排了？</button><button id="stuck">还有更好的排法，CCE 却停了</button></div>
+</section>
+<section id="race">
+<h2>同一张图，先排谁会改变结果吗？</h2>
+<p>三种算法都把课放进最早能用的时段。看每行从左到右的出场顺序，字母代表课程，下面的数字代表时段。最后再看 CCE 能腾空几场。</p>
+<div class="panel directions">
+<article><h3>Greedy · 照名单排</h3><p>按 A、B、C 一直排到 J，谁都不插队。好处是不用琢磨先后，代价是排在最后的课可能连一个空位都找不到。</p><button data-scene="0">看 J 被哪几门课挡住</button></article>
+<article><h3>Welsh–Powell · 先排冲突多的</h3><p>先数每个圆点连了几条线，排成一支固定队伍。开场这张图里，J 有五条线，所以第一个排。第三步轮到有四条线的 C。</p><button data-scene="1">看 WP 第三步为什么选 C</button></article>
+<article><h3>DSATUR · 先排余地小的</h3><p>每排完一门就重新看。J 和 A 先占了两场，F 跟两门都冲突，C 只跟 A 冲突。F 已经少了两个选择，比 C 更急，第三步就轮到它。</p><button data-scene="2">看 DSATUR 第三步为什么选 F</button></article>
+</div>
+<div class="panel contest">
+<div class="raceHead"><b id="raceTitle"></b><button id="runRace">同步回放</button></div>
+<div id="lanes"></div>
+<div class="raceFoot"><input type="range" id="raceProgress" min="0" aria-label="三种选点顺序回放进度"><output id="raceStep"></output></div>
+<div id="difference"></div></div>
+<p class="note">G 代表 Greedy，WP 代表 Welsh–Powell，DS 代表 DSATUR。点算法名可回到冲突图逐步查看。每次开始前，六种配置拿到的课程和冲突边完全相同。</p>
+</section>
+<section id="study">
+<h2>论文里的实验是怎么做的？</h2>
+<p>论文第 1、2 节先把现实问题变成图，拿开场十门课举例。第 3 节解释选课和搬课的规则。第 4 节交代如何出题和计时。第 5 节把结果放到一起比较。第 6、7 节问两个更难的问题：凭什么相信答案最省？在600 张图都做对了，是否就能解决 P 与 NP？</p>
+<div class="panel lessons">
+<article><h3>先把选课表变成一张图</h3><p>我们只问有没有人撞考、能否少开时段。两门课有 1 人重叠和有 100 人重叠都只画一条线。这样，检查排程只需沿每条线看两端是否异色。模型暂时没算考场座位、考试时长和连考压力。</p></article>
+<article><h3>让每种方法考同一套题</h3><p>用 C++ 生成 10、30、60 门课的模拟图。每对课独立抽签决定有无冲突，概率 p 取 10%、30%、50%、70%。每种组合抽 50 次，共 600 张。先用三种顺序各排一遍，再分别加上 CCE，一共检查了 3,600 份排程，全部避开了冲突。</p></article>
+<article><h3>先排，再试着清空一整场</h3><p>CCE 就是颜色类消除。先看同一时段里的每门课有没有别处可去。只有整场都能移走，才一起改。它们原本能同场，彼此就没有冲突。能清空多场时先挑课程最少的一场，平局选最早的。每次成功少一场，再从头检查。</p></article>
+<article><h3>把算得快和排得好分开看</h3><p>每张图对照同一种算法加 CCE 前后的时段数，再测从零开始排到结束的 CPU 时间。1 微秒是百万分之一秒。网页放慢了动作，方便你看清选课顺序。计时只算求解过程，画图、保存文件和检查答案都在计时之外。</p></article>
+</div>
+</section>
+<section id="figures">
+<h2>科研级实验结果图（含 6 种启发式与 2 种回溯）</h2>
+<p>全部基于 600 张 <i>G</i>(<i>n</i>, <i>p</i>) 冲突图、8 种算法同机配对实验数据绘制（300 DPI）。点击任意图片可放大查看细节。</p>
+<div class="figGrid">
+<figure class="panel figCard"><img src="results/figures/colors.png" alt="八种算法的最优差距与平均时段数对比" loading="lazy"><figcaption><b>图 1 · 最优差距与平均考试时段（含 95% CI）</b><span>上图展示各算法超出精确色数 χ(G) 的平均差距；下图采用非零起点缩放展示实际时段差异，并将动态/固定回溯纳入同图对照。</span><a href="results/figures/colors.png" download>下载高清 PNG ↓</a></figcaption></figure>
+<figure class="panel figCard"><img src="results/figures/delta.png" alt="CCE 后处理节省时段数与改善比例" loading="lazy"><figcaption><b>图 2 · 颜色类消除（CCE）后处理效果</b><span>上图为 CCE 在三类初排上的平均节省时段数 Δk（含 95% CI）；下图区分“改善率（Δk≥1，浅色）”与“经 CCE 首次达到精确最优（深色）”。</span><a href="results/figures/delta.png" download>下载高清 PNG ↓</a></figcaption></figure>
+<figure class="panel figCard"><img src="results/figures/cpu.png" alt="八种算法单图 CPU 计算耗时对数坐标对比" loading="lazy"><figcaption><b>图 3 · 八种算法 CPU 计算耗时（对数坐标 + IQR）</b><span>对数坐标直观展示多项式启发式（1–15 μs）与指数回溯（最高 1 s+）的尺度鸿沟，并标出固定回溯在 n=60、p≥0.5 的 1 秒限时上限。</span><a href="results/figures/cpu.png" download>下载高清 PNG ↓</a></figcaption></figure>
+<figure class="panel figCard"><img src="results/figures/hit_rate.png" alt="精确最优命中率与帕累托前沿" loading="lazy"><figcaption><b>图 4 · 精确最优命中率与耗时–质量帕累托前沿</b><span>(a)–(c) 展示不同规模与密度下命中精确最优 χ(G) 的比例；(d) 给出 600 图平均耗时与最优差距的帕累托前沿（G → WP → DS → DS+CCE → BT-Dynamic）。</span><a href="results/figures/hit_rate.png" download>下载高清 PNG ↓</a></figcaption></figure>
+</div>
+</section>
+<div id="figModal" class="figModal" hidden><button id="figClose" aria-label="关闭放大图">×</button><img id="figModalImg" alt="放大结果图"></div>
+<section id="data">
+
+<h2>600 张图里，谁排到了最少？</h2>
+<p>如果三场已经最少，某个方法从五场省到四场，算一次改进，距最优还差一场。先看最优命中率，再看多排多少和花了多久。所有数字都能按课程数和冲突概率重算。</p>
+<div class="panel" id="exactBench">
+<div class="benchFilters"><label>课程数<select id="optN"><option value="0">全部</option><option>10</option><option>30</option><option>60</option></select></label><label>冲突概率<select id="optP"><option value="0">全部</option><option value="0.1">10%</option><option value="0.3">30%</option><option value="0.5">50%</option><option value="0.7">70%</option></select></label><b id="denom"></b></div>
+<div class="tableScroll"><table><thead><tr><th>排法</th><th>最优张数</th><th>最优命中率</th><th>平均多排</th><th>平均 CPU</th><th>中位 CPU</th><th>完成数</th></tr></thead><tbody id="scoreBody"></tbody></table></div>
+<p id="optNote"></p></div>
+<p class="note" id="fixedNote"></p>
+<p class="note">六种快速方法都能避免撞考。命中率只看场数是否等于最少值。例如从 5 场省到 4 场，若最少只要 3 场，仍算没有命中。回溯还要证明更少的场数行不通。CPU 耗时包括初排与求界，每图取五批中位数，再跨图求均值和中位数。最优值由动态回溯给出，所以它自身的命中率用于标示基准。</p>
+<div class="exactLinks"><a href="results/exact/逐图对照.csv" download>逐图中文对照表 ↓</a><a href="results/exact/summary.csv" download>分组统计 ↓</a><a href="results/exact/proof.csv" download>600 份最优排程 ↓</a></div>
+<h3 class="detailTitle">只看六种快速排法</h3>
+<p id="verdict"></p>
+<div class="panel totals"><div class="toggle" id="metric"><button data-rank="0" class="active">看时段</button><button data-rank="1">看用时</button></div>
+<div id="ranking"></div><div id="paired"></div></div>
+<h3 class="detailTitle">加上 CCE，究竟改善了多少？</h3>
+<p>每一行都用同样的 600 张图做前后比较。一次改善指至少省下一个完整时段。平均数把没有改善的图也算在内。</p>
+<div id="effects" class="panel"></div>
+<p class="note">单独测 CCE 时包含复制初排的时间。这里比较初排耗时和从初排到优化完成的总耗时。每个配置都要做检查，即使一门课也移不走。</p>
+<h3 class="detailTitle">课程增多、冲突变密时，结论还成立吗？</h3>
+<p>选择课程数 n 和每对课程的冲突概率 p，查看这一组 50 张图的平均结果。两张图分别按本组的最大值缩放。</p>
+<div class="panel results">
+<div class="filters"><div id="sizes" class="tabs"></div><div id="probabilities" class="tabs"></div></div>
+<div class="charts"><div><h3>平均考试时段</h3><div id="quality"></div></div><div><h3>平均 CPU 时间 <small>μs / 次</small></h3><div id="cost"></div></div></div>
+<div id="finding"></div>
+</div>
+<p class="note">Linux · Intel Core 7 240H · GCC 14.4 · 单线程。每图预热并校准至至少 5 ms，取 5 批单次耗时的中位数，再对组内 50 张图取平均。动画速度独立于计时。</p>
+</section>
+<section id="proof">
+<h2>怎样知道时段已经最少？</h2>
+<p id="quickProof">之前只查十门课，是因为按固定顺序一条路走到底时，难图可能一直算不完。这次用更强的下界和动态选课，把 30 门、60 门的图也全部算完。266 张上下界起初就相等，另外 334 张实际试排。动态版单次批量求解含读图和写出，共约 15 秒。</p>
+
+<div class="panel" id="trialBox">
+<p id="comparisonScope">两种求解器各对这批图运行一次，动态版首次逐图墙钟之和约 8.22 秒，固定版约 133.75 秒，后者包含 120 次限时中断。把两者都完成的 480 张图单独拿出来，动态版平均每张用 56.38 微秒，固定版用 28.19 毫秒。</p>
+<h3>固定顺序和动态回溯，分别试了哪些场数？</h3>
+<p>两者都先用 DSATUR 加 CCE 找到一份能用的排程。固定顺序版按冲突数排队，遇到死路就撤销。动态版先找出最大的两两冲突课程组，固定它们的场次，再优先排被挡住时段最多的课。只要某门课已经无处可去，立刻退回。两种方法都跳过只改场次名字的重复方案。</p>
+<div class="pickRow"><select id="proofPick" aria-label="选择回溯样本"></select><button id="walkCase">试 9 场再试 10 场</button><button id="longCase">动态版最慢的图</button><button id="quickCase">无需递归的图</button><button id="sameGraph">看上方模拟器当前图</button></div>
+<p id="graphCaption"></p>
+<div id="trialList"></div>
+<h3>动态回溯的试排过程</h3>
+<p>字母是课程，数字是时段，圆点表示还没排。拖动滑块可以看程序怎样撤回已经排好的课。每个场数展示最前面的 200 步，网页展示的是动态版实际走过的分支。完整动作压缩包可以按图展开。固定版每轮的节点数、退回次数和超时状态也可下载。</p>
+<div class="pickRow"><select id="trialK" aria-label="试排场数"></select><button id="branchPlay">播放试排</button><input id="traceRange" type="range" min="0" aria-label="逐步回溯"></div>
+<div id="proofChips"></div><p id="traceReason" aria-live="polite"></p>
+<details><summary>展开一份已验证的最优排程</summary><div id="answer"></div></details>
+<div class="exactLinks"><a href="results/exact/search_log.csv" download>两种回溯逐图记录 ↓</a><a href="results/exact/rounds.csv" download>每次试排结果和撤销次数 ↓</a></div>
+</div>
+<div class="panel proof">
+<div><h3>找出必须分开的课</h3><p id="certificate"></p><p>一组两两冲突的课叫作“团”。它有几门，就至少得开几场。若排程恰好用这么多场，最优就有了证明。</p><button id="witness">在图上找出这组课</button></div>
+<div><h3>CCE 为什么会停在 3 色？</h3><div id="path"></div><button id="alternate">查看两色排法</button><p id="counter"></p></div>
+<div><h3>这与 P 和 NP 有什么关系？</h3><p>有人给你一份三场排程，沿线检查两端就能核实有没有撞考。换成只给冲突图，问三场到底够不够，这就是一般图的三色判定问题，属于 NP 完全问题。</p><p>如果能在多项式时间内对所有图精确求出最少场数，就能拿答案和 3 比较，从而推出 P = NP。这批样本全部答对，也无法保证算法对任意规模都答对。</p></div>
+</div>
+</section>
+<section id="reading">
+<h2>我们的结果和文献差在哪儿？</h2>
+<p>能直接核对的是算法规则、数学上界和停止条件。比较谁算得更快、排得更好，还得让双方在相同的数据和机器上跑。</p>
+<div class="panel references">
+<article><h3>和前人的实验有没有差？</h3><p>方向相近。Carter、Laporte 和 Lee 在表 2、3 中观察到，优先排受限程度高的考试通常能少用时段。我们也看到了类似趋势。与按冲突数排队的 WP 相比，DSATUR 平均少用约 0.57 个时段，但要多花约 0.79 微秒。原文还允许回退重排，并考察学生的考试间隔，这里只统计冲突和时段数。</p><a href="https://doi.org/10.1057/jors.1996.37">Carter 等（1996）考试排程实验 ↗</a></article>
+<article><h3>CCE 的效果能算新发现吗？</h3><p>重新分配同色顶点的思路已有文献基础。这里要回答的是，把同一套规则分别接在三种算法后面，谁还能省、谁要付出更多时间。相同的 600 张图、固定的平局规则和逐图计时，让我们能把前后的变化分开看。没有用相同的题目重跑其他论文，所以无法声称比原论文快了多少。</p><a href="#data">回看逐图配对结果 ↑</a></article>
+<article><h3>Welsh–Powell 的上界与实际排法</h3><p id="bound"></p><p>把各门课的冲突数从多到少写成 d₁、d₂、…，第 i 门课前面最多排了 i−1 门，能挡住它的时段也不会多于它的冲突数。因此上界是 1 + maxᵢ min(dᵢ, i−1)。</p><a href="https://doi.org/10.1093/comjnl/10.1.85">Welsh 与 Powell（1967）原文 ↗</a></article>
+<article><h3>DSATUR 先排选择最少的课</h3><p id="dsLiterature"></p><p>这里的平局规则先看还有几门冲突课没排，再按课程编号选。换一套编号或平局规则，同一张图也可能得到不同的排法。</p><a href="https://doi.org/10.1145/359094.359101">Brélaz（1979）原文 ↗</a></article>
+<article><h3>颜色消除和 b 着色的关系</h3><p>Irving 和 Manlove 研究的是满足这种条件时，最多能有多少种颜色。这里从一份已有排程出发，想尽量少用颜色。两者的交点是停止条件。每场只要有一门课被所有其他场挡住，整场就搬不走。上面的六点路径解释了为什么这时可能还没排到最少。</p><a href="https://doi.org/10.1016/S0166-218X(98)00146-2">Irving 与 Manlove（1999）原文 ↗</a></article>
+<article><h3>本文多做了哪一步？</h3><p>把同一种消除规则接在三种排法后面，记录每张图具体省了多少时段、花了多少时间，再拿全部 600 张图的精确解核对。这里用的是模拟选课冲突。学校还要处理座位、时间间隔等条件，不能拿两套数据的时段数直接判断哪篇论文更强。</p><a href="https://doi.org/10.1007/s10951-008-0077-5">Qu 等（2009）考试排程综述 ↗</a></article>
+</div>
+</section>
+<footer>考试排程研究 · G(n, p) 600 图完整实验数据 · GitHub: <a id="githubLink" href="https://github.com/hqching77/discreteMath" target="_blank" rel="noopener">hqching77/discreteMath</a><a href="results/exact/summary.csv" download>下载分组统计 ↓</a></footer>
+</main>
+<script src="results/traces.js"></script>
+<script src="results/exact/matched.js"></script>
+<script src="results-view.js"></script>
+<script src="guide.js"></script>
+<script src="results/exact/details.js"></script>
+<script src="results/exact/preview.js"></script>
+<script src="proof-panel.js"></script>
+<script src="app.js"></script>
+</body></html>
