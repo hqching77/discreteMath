@@ -839,8 +839,14 @@ def build_docx(rows, mean_chi):
 
     add_h1("附录 B  开源代码与可视化网站", page_break=True)
     add_p(
-        "GitHub 仓库：https://github.com/hqching77/discreteMath；\n"
-        "在线交互式可视化网站：https://hqching77.github.io/discreteMath/。\n"
+        "GitHub 仓库：https://github.com/hqching77/discreteMath",
+        size=10.0, indent=False, align=WD_ALIGN_PARAGRAPH.LEFT, space_after=3.0, line=17.0,
+    )
+    add_p(
+        "在线交互式可视化网站：https://hqching77.github.io/discreteMath/",
+        size=10.0, indent=False, align=WD_ALIGN_PARAGRAPH.LEFT, space_after=6.0, line=17.0,
+    )
+    add_p(
         "仓库包含 C++17 求解器（Greedy / WP / DSATUR / CCE / BT-Fixed / BT-Dynamic）、"
         "600 张随机冲突图数据、数据处理与绘图脚本，以及交互式网页（支持逐张浏览全部 600 张图与 8 种算法回放）。",
         size=10.0, indent=False, line=17.0,
