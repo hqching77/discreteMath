@@ -9,5 +9,6 @@ __pycache__/
 exam-lab*.zip
 results/exact/all_moves.zip
 
-# Word/WPS lock files
+# Word/WPS lock files & TeX source
 ~$*.docx
+*.tex

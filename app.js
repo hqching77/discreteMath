@@ -148,7 +148,7 @@ function prepare(){
     const row=graphs[id], a=row[4+method], b=row[7+method]
     const final=$('cce').checked?b:a
     const gap=final[0]-p.chi
-    $('compare').innerHTML=`<span>初始排程 <strong>${a[0]} 个时段</strong></span><span>最终排程 <strong>${final[0]} 个时段</strong>${gap===0?'（★ 精确最优）':'（比最优多 '+gap+' 场）'}</span><span>精确色数 χ <strong>${p.chi} 场</strong></span><span>CPU 时间 <strong>${final[1].toFixed(3)} μs</strong></span><a href="#figures">查看科研结果图 ↓</a>`
+    $('compare').innerHTML=`<span>初始排程 <strong>${a[0]} 个时段</strong></span><span>最终排程 <strong>${final[0]} 个时段</strong>${gap===0?'（★ 精确最优）':'（比最优多 '+gap+' 场）'}</span><span>精确色数 χ <strong>${p.chi} 场</strong></span><span>CPU 时间 <strong>${final[1].toFixed(3)} μs</strong></span><a href="#figures">查看实验结果图 ↓</a>`
     explainProof(final[0])
   }else if(method===3){
     // Dynamic Backtracking: replay max clique + search moves + verified optimal schedule

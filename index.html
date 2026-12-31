@@ -11,7 +11,7 @@
 <body>
 <header><div class="wrap">
 <a class="brand" href="#simulation"><svg width="34" height="34" viewBox="0 0 36 36"><path d="M7 25 16 7 29 23 7 25" stroke="#6149db" stroke-width="3" fill="none"/><circle cx="16" cy="7" r="6" fill="#6d50e8"/><circle cx="7" cy="25" r="6" fill="#ff9660"/><circle cx="29" cy="23" r="6" fill="#20b994"/></svg>排程实验室</a>
-<nav><a href="#simulation">600 图交互浏览</a><a href="#figures">科研结果图</a><a href="#race">算法对比</a><a href="#data">统计与表格</a><a href="#proof">回溯证明</a><a href="#reading">文献对照</a></nav>
+<nav><a href="#simulation">600 图交互浏览</a><a href="#figures">实验结果图</a><a href="#race">算法对比</a><a href="#data">统计与表格</a><a href="#proof">回溯证明</a><a href="#reading">文献对照</a></nav>
 <a class="download" href="results/exact/逐图对照.csv" download><i data-icon="download"></i>原始数据</a>
 </div></header>
 <main class="wrap">
@@ -83,8 +83,8 @@
 </div>
 </section>
 <section id="figures">
-<h2>科研级实验结果图（含 6 种启发式与 2 种回溯）</h2>
-<p>全部基于 600 张 <i>G</i>(<i>n</i>, <i>p</i>) 冲突图、8 种算法同机配对实验数据绘制（300 DPI）。点击任意图片可放大查看细节。</p>
+<h2>实验结果图（含 6 种启发式与 2 种回溯）</h2>
+<p>全部基于 600 张 <i>G</i>(<i>n</i>, <i>p</i>) 冲突图、8 种算法同机配对实验数据绘制。点击任意图片可放大查看细节。</p>
 <div class="figGrid">
 <figure class="panel figCard"><img src="results/figures/colors.png" alt="八种算法的最优差距与平均时段数对比" loading="lazy"><figcaption><b>图 1 · 最优差距与平均考试时段（含 95% CI）</b><span>上图展示各算法超出精确色数 χ(G) 的平均差距；下图采用非零起点缩放展示实际时段差异，并将动态/固定回溯纳入同图对照。</span><a href="results/figures/colors.png" download>下载高清 PNG ↓</a></figcaption></figure>
 <figure class="panel figCard"><img src="results/figures/delta.png" alt="CCE 后处理节省时段数与改善比例" loading="lazy"><figcaption><b>图 2 · 颜色类消除（CCE）后处理效果</b><span>上图为 CCE 在三类初排上的平均节省时段数 Δk（含 95% CI）；下图区分“改善率（Δk≥1，浅色）”与“经 CCE 首次达到精确最优（深色）”。</span><a href="results/figures/delta.png" download>下载高清 PNG ↓</a></figcaption></figure>
