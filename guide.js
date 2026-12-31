@@ -118,3 +118,151 @@ function explainProof(k){
   const algName=method>=3?methods[method]:methods[method]+($('cce').checked?' 加 CCE':'')
   $('certificate').textContent='样本 '+id+' 的最少场数是 '+exact+'。'+algName+' 排出 '+k+' 场，'+status
 }
+function witness(){
+  stop()
+  step=frames.length-1
+  render()
+  const adjacent=Array.from({length:n},(_,i)=>new Set(neighborsOf(i,edges)))
+  const order=adjacent.map((_,i)=>i).sort((a,b)=>adjacent[b].size-adjacent[a].size||a-b)
+  const group=[]
+  for(const v of order)if(group.every(u=>adjacent[v].has(u)))group.push(v)
+  if(group.length!==graphs[id][2])throw new Error('团下界核对失败 '+id)
+  drawFocus(group)
+  $('stage').textContent='至少需要 '+group.length+' 个时段'
+  $('reason').textContent=listNames(group)+' 两两冲突。'+(group.length===count(frames[step])?'现在的时段数已经最少。':'这个下界还不够确定这份排程是否最优。')
+  $('demo').scrollIntoView()
+}
+let raceTimer=null
+function pauseRace(){
+  clearInterval(raceTimer)
+  raceTimer=null
+  $('runRace').textContent='同步回放'
+}
+function syncStudy(){
+  $('question').textContent=id===tutorialId?'十门课，能少排一个时段吗？':id===recoveryId?'为什么第五场只排了一门课？':id===blockedId?'明明五场就够，为什么停在六场？':n+' 门课，怎样安排才不撞考？'
+  const raceKeys=keys.slice(0,3)
+  const last=Math.max(...raceKeys.map(key=>window.traces[id][key].length))
+  $('raceProgress').max=last
+  raceFrame(last)
+}
+function raceFrame(t){
+  const raceKeys=keys.slice(0,3)
+  const sample=window.traces[id]
+  const limit=+$('raceProgress').max
+  $('raceTitle').textContent=id+' · '+n+' 门课'
+  $('raceProgress').value=t
+  $('raceStep').textContent=t<=n?'初排 '+t+' / '+n:'消除第 '+(t-n)+' 轮'
+  $('lanes').innerHTML=raceKeys.map((key,j)=>{
+    const a=sample[key]
+    const shown=Math.min(t,a.length)
+    const c=Array(n).fill(-1)
+    for(const [v,x] of a.slice(0,Math.min(n,t)))c[v]=x
+    const final=t>n&&a.length>n?a[shown-1]:c
+    const removedSlotForRace=t>n&&a.length>=t?removedSlot(t===n+1?c:a[t-2],edges):-1
+    const cells=a.slice(0,n).map(([v],i)=>{
+      const changed=t>n && a.length>=t && (t===n+1?c:a[t-2])[v]===removedSlotForRace
+      return '<span class="'+(i<t?'visible ':'')+((i===t-1||changed)?'now':'')+'" style="--paint:'+color(final[v])+'"><b>'+label(v)+'</b><small>'+(final[v]+1)+'</small></span>'
+    }).join('')
+    return '<div class="lane"><button data-demo="'+j+'">'+methods[j]+'</button><div class="sequence">'+cells+'</div><strong>'+count(final)+' 场</strong></div>'
+  }).join('')
+  document.querySelectorAll('[data-demo]').forEach(b=>b.onclick=()=>{
+    pauseRace()
+    method=+b.dataset.demo
+    step=Math.min(t,window.traces[id][keys[method]].length)
+    $('cce').checked=true
+    prepare()
+    $('demo').scrollIntoView()
+  })
+  let caption
+  if(t===0)caption='Greedy 从 A 开始。WP 先找冲突最多的课。DSATUR 此时还没有已排课程，也先看冲突总数。'
+  else if(t<=n)caption='第 '+t+' 步，'+raceKeys.map((key,j)=>methods[j]+' 选 '+label(sample[key][t-1][0])).join('，')+'。'+(t===n?(limit===n?'三份排程都无法再直接腾出时段。':'下一步同时检查哪些时段可以腾空。'):'')
+  else caption=raceKeys.map((key,j)=>{
+    const k=graphs[id][4+j][0],left=k-Math.max(0,Math.min(t,sample[key].length)-n)
+    return methods[j]+' 从 '+k+' 场排到 '+left+' 场'
+  }).join('，')+'。'
+  if(t===3 && id===tutorialId)caption='WP 和 DSATUR 前两步都选 J、A。第三步，WP 按总冲突数选 C。DSATUR 发现 F 已经有两场不能去，C 只被挡了一场，于是先选 F。'
+  if(t===limit && id===tutorialId)caption='按编号排到 J 时，Greedy 开了第 4 场。WP 和 DSATUR 都把冲突最多的 J 放在第一步，直接排成 3 场。Greedy 再挪动 C、E、G，三种排法就都达到了最优。'
+  if(t===limit && id===recoveryId)caption='WP 直接排成 4 场，DSATUR 靠 CCE 从 5 场追到 4 场。Greedy 从 6 场降到 5 场，仍多一场。这是 200 张十门课样本中 DSATUR 初排唯一没达到最优的图。'
+  if(t===limit && id===blockedId)caption='WP 用 5 场就排完，DSATUR 用了 6 场。两个方案都无法直接清空一场。现在可以肯定，DSATUR 的这份排程还有改进空间。'
+  $('difference').textContent=caption
+  if(t===limit)pauseRace()
+}
+function runRace(){
+  if(raceTimer){pauseRace();return}
+  stop()
+  const range=$('raceProgress')
+  if(range.value===range.max)raceFrame(0)
+  $('runRace').textContent='暂停'
+  raceTimer=setInterval(()=>raceFrame(+range.value+1),n===10?1500:600)
+}
+function initGuide(){
+  const showChapter=i=>{
+    document.querySelectorAll('[data-page]').forEach(el=>el.hidden=+el.dataset.page!==i)
+    document.querySelectorAll('[data-talk]').forEach(el=>el.setAttribute('aria-pressed',String(+el.dataset.talk===i)))
+  }
+  document.querySelectorAll('[data-talk]').forEach(el=>el.onclick=()=>showChapter(+el.dataset.talk))
+  showChapter(0)
+  document.querySelectorAll('[data-link]').forEach(el=>el.onclick=()=>{
+    const key=el.dataset.link
+    stop()
+    pauseRace()
+    if(key==='three'){
+      showSample(tutorialId,2,3)
+      raceFrame(3)
+      $('lanes').scrollIntoView({block:'center'})
+    }else if(key==='clique'){
+      showSample(tutorialId,0,11)
+      witness()
+    }else if(key==='open')showSample(tutorialId,0,10)
+    else if(key==='blocked')showSample(blockedId,2,30)
+    else location.hash=key
+  })
+  document.querySelectorAll('[data-scene]').forEach(button=>button.onclick=()=>{
+    const j=+button.dataset.scene
+    showSample(tutorialId,j,j===0?10:3)
+  })
+  $('guide').onclick=()=>{
+    if(method<3&&step===n&&!$('cce').checked){$('cce').checked=true;prepare();return}
+    seek(step===frames.length-1?0:step+1)
+  }
+  $('easy').onclick=()=>showSample(tutorialId,0,10)
+  $('hard').onclick=()=>showSample(recoveryId,2,10)
+  $('stuck').onclick=()=>showSample(blockedId,2,30)
+  $('witness').onclick=witness
+  $('runRace').onclick=runRace
+  $('raceProgress').oninput=e=>{pauseRace();raceFrame(+e.target.value)}
+  showResults()
+}
+
+let lastView={}
+function saveChipPositions(){
+  document.querySelectorAll('.travelling').forEach(e=>e.remove())
+  const rects=new Map()
+  if(lastView.id===id && lastView.method===method && lastView.step===step-1 && step>n && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+    $('slots').querySelectorAll('.slot:not(.empty) .chips span').forEach(el=>rects.set(el.textContent,el.getBoundingClientRect()))
+  }
+  lastView={id,method,step}
+  return rects
+}
+function moveChips(origins,previous,moving){
+  if(!origins.size||moving<0)return
+  const parent=$('slots').getBoundingClientRect()
+  previous.forEach((slot,v)=>{
+    if(slot!==moving)return
+    const start=origins.get(label(v))
+    const el=Array.from($('slots').querySelectorAll('.chips span')).find(chip=>chip.textContent===label(v))
+    if(!el||!start)return
+    const finish=el.getBoundingClientRect()
+    if(Math.min(start.top,finish.top)<parent.top-2||Math.max(start.bottom,finish.bottom)>parent.bottom+2)return
+    const ghost=document.createElement('div')
+    ghost.className='travelling'
+    ghost.textContent=label(v)
+    ghost.setAttribute('aria-hidden','true')
+    Object.assign(ghost.style,{left:start.left+'px',top:start.top+'px',width:start.width+'px',height:start.height+'px'})
+    document.body.append(ghost)
+    const timing={duration:Math.min(950,1150/parseFloat($('speed').value)),easing:'ease-in-out'}
+    const dx=finish.left-start.left,dy=finish.top-start.top
+    el.animate([{opacity:0},{opacity:0,offset:.87},{opacity:1}],timing)
+    ghost.animate([{backgroundColor:color(slot)},{transform:'translate('+dx+'px,'+dy+'px)',backgroundColor:getComputedStyle(el).backgroundColor}],timing).finished.then(()=>ghost.remove())
+  })
+}
